@@ -1,0 +1,26 @@
+{
+  "name": "open-strategies",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Compare LLM strategies with isolated trials and statistical reports.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "pnpm -r --filter \"./packages/**\" run build",
+    "typecheck": "pnpm -r --filter \"./packages/**\" --filter \"./examples/**\" run typecheck",
+    "test": "pnpm -r --filter \"./packages/**\" --filter \"./examples/**\" run test",
+    "test:example": "pnpm --filter @open-strategies/example-agent run demo",
+    "check": "pnpm build && pnpm typecheck && pnpm test",
+    "demo": "pnpm build && pnpm --filter @open-strategies/example-minimal demo && pnpm --filter @open-strategies/example-agent demo"
+  },
+  "devDependencies": {
+    "@open-strategies/cli": "workspace:*",
+    "@types/node": "^22.13.10",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.8"
+  }
+}

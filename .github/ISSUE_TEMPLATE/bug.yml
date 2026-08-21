@@ -1,0 +1,26 @@
+name: Bug
+description: Something is wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: expect
+    attributes:
+      label: Expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual
+    validations:
+      required: true
+  - type: textarea
+    id: experiment
+    attributes:
+      label: Experiment shape
+      description: Tasks, epochs, graders, strategy ids. Paste code if you can.
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: Node, package version

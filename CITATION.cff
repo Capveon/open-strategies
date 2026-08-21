@@ -1,0 +1,5 @@
+{
+  "name": "open-strategies",
+  "description": "Compare LLM strategies with isolated trials and statistical reports.",
+  "license": "MIT"
+}

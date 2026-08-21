@@ -1,0 +1,37 @@
+{
+  "name": "@open-strategies/cli",
+  "version": "0.1.0",
+  "description": "CLI for open-strategies: plan, run, score, report.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "open-strategies": "./dist/cli.js"
+  },
+  "main": "./dist/cli.js",
+  "files": ["dist"],
+  "keywords": ["llm", "evaluation", "cli"],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node -e \"process.exit(0)\""
+  },
+  "dependencies": {
+    "@open-strategies/core": "workspace:*",
+    "@open-strategies/stats": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "typescript": "^5.8.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Capveon/open-strategies.git",
+    "directory": "packages/cli"
+  }
+}
