@@ -26,15 +26,18 @@ export type { Grade, GradeInput } from "./grader.js";
 export { Grader, scoreOf } from "./grader.js";
 
 export type { HarnessLimits, Arm, Suite, Experiment } from "./experiment.js";
-export { DEFAULT_LIMITS, validateExperiment, heldConstant } from "./experiment.js";
+export { DEFAULT_LIMITS, validateExperiment, heldConstant, armId } from "./experiment.js";
 
 export { RegexGrader, EqualsGrader } from "./graders/regex.js";
+export { FnGrader } from "./graders/fn.js";
+export type { FnGraderOpts } from "./graders/fn.js";
 export { PointwiseRubricJudge, parseJudgeJson } from "./graders/pointwise.js";
 export type { PairwiseJudge, PairwiseVerdict, PairwiseJudgeOpts } from "./graders/pairwise.js";
 export { PairwiseBlindJudge } from "./graders/pairwise.js";
 
 export { PromptStrategy, ReplayStrategy } from "./helpers/prompt-strategy.js";
 export { ScriptedModel, FnModel } from "./helpers/scripted-model.js";
+export { BudgetedModel } from "./helpers/budgeted-model.js";
 
 export type { CacheStore } from "./scheduler/cache.js";
 export { MemoryCache, FileCache, cacheKey } from "./scheduler/cache.js";

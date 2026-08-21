@@ -26,6 +26,14 @@ export type Arm<E extends Environment = Environment> = {
   readonly model?: ModelPort;
 };
 
+/** Stable arm key. Same strategy + different env or model is a distinct arm. */
+export function armId<E extends Environment>(arm: Arm<E>): string {
+  const parts = [arm.strategy.id];
+  if (arm.env) parts.push(arm.env.id);
+  if (arm.model) parts.push(arm.model.id);
+  return parts.join("/");
+}
+
 export type Suite = {
   readonly id: string;
   readonly kind?: "capability" | "regression";
@@ -60,8 +68,9 @@ export function validateExperiment<E extends Environment>(exp: Experiment<E>): v
   }
   const armIds = new Set<string>();
   for (const arm of exp.arms) {
-    if (armIds.has(arm.strategy.id)) throw new Error(`duplicate strategy id: ${arm.strategy.id}`);
-    armIds.add(arm.strategy.id);
+    const id = armId(arm);
+    if (armIds.has(id)) throw new Error(`duplicate arm id: ${id}`);
+    armIds.add(id);
   }
   const envOverride = exp.arms.some((a) => a.env !== undefined);
   const modelOverride = exp.arms.some((a) => a.model !== undefined);

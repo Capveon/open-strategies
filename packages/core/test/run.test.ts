@@ -3,9 +3,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  BudgetedModel,
+  BudgetExceededError,
   Environment,
   EnvironmentFactory,
   EqualsGrader,
+  FnGrader,
   FnModel,
   PointwiseRubricJudge,
   PromptStrategy,
@@ -183,5 +186,66 @@ describe("run", () => {
       { concurrency: { model: 8, sandbox: 8, judge: 2, cpu: 2 }, score: false },
     );
     expect(peak).toBeGreaterThan(1);
+  });
+
+  it("allows the same strategy with per-arm environments", async () => {
+    const strat = new PromptStrategy<Box>("p", undefined, (c, t) => (c.env.output = t));
+    const log = await run({
+      name: "envs",
+      tasks: [{ id: "t", input: "x", target: "x" }],
+      env: new BoxFactory(),
+      epochs: 1,
+      model: new FnModel("m", () => ({ text: "x" })),
+      arms: [
+        { strategy: strat, env: new BoxFactory() },
+        { strategy: strat, env: new (class extends BoxFactory { override readonly id = "box-b"; })() },
+      ],
+      graders: [new EqualsGrader<Box>("eq", (i) => i.env.output)],
+    });
+    expect(new Set(log.trials.map((t) => t.strategyId)).size).toBe(2);
+    expect(log.trials.every((t) => t.grades.every((g) => g.pass))).toBe(true);
+  });
+});
+
+describe("FnGrader", () => {
+  it("grades from a function and can be optional", async () => {
+    const log = await run({
+      name: "fn",
+      tasks: [{ id: "t", input: "ok", target: "ok" }],
+      env: new BoxFactory(),
+      epochs: 1,
+      model: new FnModel("m", () => ({ text: "ok" })),
+      arms: [{ strategy: new PromptStrategy<Box>("p", undefined, (c, t) => (c.env.output = t)) }],
+      graders: [
+        new FnGrader<Box>({
+          id: "len",
+          grade: (i) => ({
+            id: "len",
+            pass: i.env.output.length > 0,
+            detail: i.env.output,
+          }),
+        }),
+        new FnGrader<Box>({
+          id: "soft",
+          required: false,
+          grade: () => ({ id: "soft", pass: false, detail: "ignored" }),
+        }),
+      ],
+    });
+    expect(log.trials[0]?.grades.find((g) => g.id === "len")?.pass).toBe(true);
+    expect(log.trials[0]?.grades.find((g) => g.id === "soft")?.pass).toBe(false);
+  });
+});
+
+describe("BudgetedModel", () => {
+  it("throws once spend reaches the cap", async () => {
+    const inner = new FnModel("m", () => ({
+      text: "x",
+      usage: { inputTokens: 1, outputTokens: 1, costUsd: 1 },
+    }));
+    const model = new BudgetedModel(inner, 1);
+    await model.generate({ messages: [] });
+    await expect(model.generate({ messages: [] })).rejects.toBeInstanceOf(BudgetExceededError);
+    expect(model.spentUsd).toBe(1);
   });
 });

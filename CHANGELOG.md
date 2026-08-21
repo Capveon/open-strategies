@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `FnGrader` wraps a grade function (optional `required` / `kind`)
+- `BudgetedModel` enforces a spend cap from inner `usage.costUsd`
+- Arm identity is `strategy[/env][/model]` so the same strategy can be reused across environments
+
 ## 0.1.0
 
 - Five primitives: Task, Environment, Strategy, Grader, Experiment

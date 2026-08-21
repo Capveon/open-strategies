@@ -42,7 +42,11 @@ abstract class Grader<E extends Environment> {
 
 `Grade` is `{ id, pass, score?, detail }`. Binary first. Partial credit is extra graders.
 
-Built in: `RegexGrader`, `EqualsGrader`, `PointwiseRubricJudge`, `PairwiseBlindJudge`.
+Built in: `RegexGrader`, `EqualsGrader`, `FnGrader`, `PointwiseRubricJudge`, `PairwiseBlindJudge`.
+
+`FnGrader` wraps an existing pass/fail function. `required` defaults to true. Domain helpers stay in your repo; the library does not name them.
+
+`BudgetedModel` wraps a `ModelPort` and throws `BudgetExceededError` once spent `costUsd` reaches a cap. Share one instance for a global fuse. Per-trial caps still live on `Experiment.limits`.
 
 A required deterministic fail skips model graders.
 
@@ -64,5 +68,7 @@ type Experiment<E> = {
 ```
 
 Varying both env and model in one experiment requires `factorial: true`.
+
+The same `Strategy` instance may appear on multiple arms when `env` or `model` differs. Arm identity is `strategy.id` plus those overrides (`armId`). Reports group by that key.
 
 `TrialContext` gives `task`, `env`, `model`, `transcript`, `signal`, `budget`.

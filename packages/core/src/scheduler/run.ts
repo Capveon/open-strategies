@@ -1,6 +1,7 @@
 import type { Environment } from "../environment.js";
 import {
   DEFAULT_LIMITS,
+  armId,
   heldConstant,
   validateExperiment,
   type Experiment,
@@ -91,7 +92,7 @@ export async function run<E extends Environment>(
     const envFactory = arm.env ?? experiment.env;
     const id = trialId({
       experiment: experiment.name,
-      strategyId: arm.strategy.id,
+      strategyId: armId(arm),
       describe: arm.strategy.describe(),
       envId: envFactory.id,
       taskId: job.taskId,
@@ -171,7 +172,7 @@ function planJobs<E extends Environment>(experiment: Experiment<E>): Job[] {
         const arm = experiment.arms[armIndex]!;
         jobs.push({
           armIndex,
-          strategyId: arm.strategy.id,
+          strategyId: armId(arm),
           taskId: task.id,
           epoch,
         });
@@ -262,7 +263,7 @@ async function runJob<E extends Environment>(args: {
   const rec: TrialRecord = {
     id: args.id,
     experiment: args.experiment.name,
-    strategyId: arm.strategy.id,
+    strategyId: armId(arm),
     envId: envFactory.id,
     modelId: innerModel.id,
     taskId: args.job.taskId,
