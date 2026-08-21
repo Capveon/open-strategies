@@ -1,0 +1,31 @@
+# Publish @capveon/open-strategies to GitHub Packages for the Capveon org.
+name: publish
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: https://npm.pkg.github.com
+          scope: "@capveon"
+      - run: npm install
+        working-directory: packages/core
+      - run: npm run build
+        working-directory: packages/core
+      - name: publish as @capveon/open-strategies
+        working-directory: packages/core
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npm pkg set name=@capveon/open-strategies
+          npm publish --access restricted
