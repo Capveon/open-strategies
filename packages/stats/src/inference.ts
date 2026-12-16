@@ -21,23 +21,21 @@ function clamp01(x: number): number {
   return x;
 }
 
-/** Two-sided exact McNemar on discordant pairs. b = A pass B fail, c = A fail B pass. */
+/**
+ * Two-sided exact McNemar on discordant pairs. b = A pass B fail, c = A fail B pass.
+ * The binomial tail is summed in log space so n >= 1024 does not overflow.
+ */
 export function mcnemar(b: number, c: number): number {
   const n = b + c;
   if (n === 0) return 1;
   const k = Math.min(b, c);
-  let tail = 0;
-  for (let i = 0; i <= k; i++) tail += binom(n, i);
-  const p = Math.min(1, 2 * tail / 2 ** n);
-  return p;
-}
-
-function binom(n: number, k: number): number {
-  if (k < 0 || k > n) return 0;
-  k = Math.min(k, n - k);
-  let nCk = 1;
-  for (let i = 1; i <= k; i++) nCk = (nCk * (n - k + i)) / i;
-  return nCk;
+  let logTerm = -n * Math.LN2;
+  let tail = Math.exp(logTerm);
+  for (let i = 1; i <= k; i++) {
+    logTerm += Math.log((n - i + 1) / i);
+    tail += Math.exp(logTerm);
+  }
+  return Math.min(1, 2 * tail);
 }
 
 export function mean(xs: readonly number[]): number {
