@@ -24,6 +24,21 @@ describe("inference", () => {
     expect(mcnemar(10, 0)).toBeLessThan(0.01);
   });
 
+  it("mcnemar matches exact values at small n", () => {
+    expect(mcnemar(0, 0)).toBe(1);
+    expect(mcnemar(10, 0)).toBeCloseTo(0.001953125, 15);
+    expect(mcnemar(7, 3)).toBeCloseTo(0.34375, 14);
+    expect(mcnemar(100, 60)).toBeCloseTo(0.0019537280340643426, 13);
+  });
+
+  it("mcnemar stays finite when discordant pairs reach 1024 or more", () => {
+    expect(mcnemar(1100, 1000)).toBeCloseTo(0.030720707864242296, 12);
+    expect(mcnemar(1500, 1400)).toBeCloseTo(0.06598734966518381, 12);
+    const tiny = mcnemar(1500, 1000);
+    expect(Number.isFinite(tiny)).toBe(true);
+    expect(tiny / 1.3325871648376252e-23).toBeCloseTo(1, 8);
+  });
+
   it("permutation finds a difference and a self-tie", () => {
     const better = pairedPermutation([1, 1, 1, 1, 1, 1, 1, 1], { n: 2000, seed: 1 });
     expect(better.p).toBeLessThan(0.05);
